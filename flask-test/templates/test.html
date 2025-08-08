@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tasarım API Test - OpenSCAD & KiCad</title>
+
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+        .tab {
+            padding: 15px 30px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 10px 10px 0 0;
+            margin-right: 5px;
+            transition: all 0.3s ease;
+        }
+        .tab.active {
+            background: #007bff;
+            color: white;
+        }
+        .tab:hover {
+            background: #0056b3;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Main layout for each tab */
+        .design-workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            height: 70vh;
+        }
+        
+        /* Viewer section */
+        .viewer-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid #007bff;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .viewer-header {
+            background: #007bff;
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .viewer-container {
+            flex: 1;
+            position: relative;
+            background: #000;
+            overflow: hidden;
+        }
+        
+        /* Chat section */
+        .chat-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid #007bff;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background: #007bff;
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #fff;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .chat-message {
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        .chat-message.user {
+            background: #e3f2fd;
+            border-left: 4px solid #007bff;
+        }
+        .chat-message.assistant {
+            background: #f1f8e9;
+            border-left: 4px solid #28a745;
+        }
+        .chat-message .role {
+            font-weight: bold;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .chat-message .content {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .no-history {
+            color: #666;
+            font-style: italic;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .chat-input {
+            padding: 15px;
+            background: #f8f9fa;
+            border-top: 1px solid #ddd;
+        }
+        
+        .examples {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 8px;
+        }
+        .examples h4 {
+            margin: 0 0 10px 0;
+            color: #495057;
+            font-size: 14px;
+        }
+        .example-btn {
+            background: #6c757d;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 3px;
+            font-size: 11px;
+        }
+        .example-btn:hover {
+            background: #5a6268;
+        }
+        
+        textarea { 
+            width: 100%; 
+            height: 80px; 
+            margin: 10px 0; 
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        textarea:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        button { 
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white; 
+            padding: 8px 16px; 
+            border: none; 
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        button:hover { 
+            transform: translateY(-1px);
+        }
+        .clear-btn {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+        }
+        .undo-btn {
+            background: linear-gradient(45deg, #ffc107, #e0a800);
+        }
+        .undo-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result { 
+            margin: 10px 0; 
+            padding: 15px; 
+            background: #f8f9fa; 
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+        }
+        .error { 
+            background: #f8d7da; 
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .success { 
+            background: #d4edda; 
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .loading {
+            background: #fff3cd;
+            border-color: #ffeaa7;
+            color: #856404;
+        }
+
+        /* STL Viewer Styles */
+        .stl-viewer {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        .viewer-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+            display: flex;
+            gap: 5px;
+        }
+        
+        .control-btn {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .control-btn:hover {
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        .png-viewer {  
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .png-container {  
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            overflow: hidden;
+            cursor: grab;
+        }
+
+        .png-container img { 
+            max-width: 100%;
+            max-height: 100%;
+            border: 1px solid #ddd;
+            display: block;
+            object-fit: contain;
+        }
+
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tasarım API Test Arayüzü</h1>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('openscad')">🎯 OpenSCAD (3D)</button>
+            <button class="tab" onclick="switchTab('kicad')">⚡ Schemdraw (2D)</button>
+        </div>
+
+        <!-- OpenSCAD Tab -->
+        <div id="openscad-tab" class="tab-content active">
+            <div class="design-workspace">
+                <!-- STL Viewer -->
+                <div class="viewer-section">
+                    <div class="viewer-header">
+                        <span>📦</span>3D Model Viewer (STL)
+                    </div>
+                    <div class="viewer-container">
+                        <div id="stl-viewer" class="stl-viewer">
+                            <div class="viewer-controls">
+                                <button class="control-btn" onclick="resetView('stl')">🔄 Reset</button>
+                                <button class="control-btn" onclick="fitToScreen('stl')">📐 Fit</button>
+                                <button class="control-btn" onclick="refreshViewer('stl')">🔃 Refresh</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Chat Section -->
+                <div class="chat-section">
+                    <div class="chat-header">
+                        <span>💬</span>OpenSCAD Chat
+                    </div>
+                    <div class="chat-history" id="chat-history-openscad">
+                        <div class="no-history">Henüz mesaj yok. İlk 3D tasarımınızı oluşturun!</div>
+                    </div>
+                    <div class="chat-input">
+                        <div class="examples" id="examples-openscad">
+                            <h4>Örnek Komutlar:</h4>
+                            <button class="example-btn" onclick="setPrompt('openscad', 'cube([10,20,30]);')">Kutu</button>
+                            <button class="example-btn" onclick="setPrompt('openscad', 'sphere(r=15);')">Küre</button>
+                            <button class="example-btn" onclick="setPrompt('openscad', 'cylinder(r=5, h=10);')">Silindir</button>
+                        </div>
+                        
+                        <textarea id="prompt-openscad" placeholder="OpenSCAD kodu yazın: cube([10,20,30]);"></textarea>
+                        
+                        <div class="button-group">
+                            <button onclick="sendRequest('openscad')">🚀 3D Oluştur</button>
+                            <button class="undo-btn" id="undo-btn-openscad" onclick="undoLast('openscad')" disabled>↶ Geri Al</button>
+                            <button class="clear-btn" onclick="clearHistory('openscad')">🗑️ Temizle</button>
+                        </div>
+                        
+                        <div id="result-openscad"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KiCad Tab -->
+        <div id="kicad-tab" class="tab-content">
+            <div class="design-workspace">
+                <!-- PCB Viewer -->
+                <div class="viewer-section">
+                    <div class="viewer-header">
+                        <span>🔌</span>PNG Circuit Viewer
+                    </div>
+                    <div class="viewer-container">
+                        <div id="png-viewer" class="png-viewer">  
+                            <div class="viewer-controls">
+                                <button class="control-btn" onclick="resetView('png')">🔄 Reset</button>
+                                <button class="control-btn" onclick="fitToScreen('png')">📐 Fit</button>  
+                                <button class="control-btn" onclick="refreshViewer('png')">🔃 Refresh</button>
+                            </div>
+                            <div id="png-container" class="png-container"> 
+                                <div style="color: #666; text-align: center; padding: 50px;">
+                                    PNG devre dosyası bekleniyor...  
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Chat Section -->
+                <div class="chat-section">
+                    <div class="chat-header">
+                        <span>💬</span>Schemdraw Chat
+                    </div>
+                    <div class="chat-history" id="chat-history-kicad">
+                        <div class="no-history">Henüz mesaj yok. İlk PCB tasarımınızı oluşturun!</div>
+                    </div>
+                    <div class="chat-input">
+                        <div class="examples" id="examples-kicad">
+                            <h4>Örnek Komutlar:</h4>
+                            <button class="example-btn" onclick="setPrompt('kicad', 'LED ve direnç içeren basit devre')">LED Devresi</button>
+                            <button class="example-btn" onclick="setPrompt('kicad', 'RC filtre devresi')">RC Filtre</button>
+                            <button class="example-btn" onclick="setPrompt('kicad', 'Op-amp yükselteci')">Op-amp</button>
+                        </div>
+                        
+                        <textarea id="prompt-kicad" placeholder="KiCad devre tasarımı: LED ve direnç içeren basit devre"></textarea>
+                        
+                        <div class="button-group">
+                            <button onclick="sendRequest('kicad')">⚡ PCB Oluştur</button>
+                            <button class="undo-btn" id="undo-btn-kicad" onclick="undoLast('kicad')" disabled>↶ Geri Al</button>
+                            <button class="clear-btn" onclick="clearHistory('kicad')">🗑️ Temizle</button>
+                        </div>
+                        
+                        <div id="result-kicad"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js for STL Viewer -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    <!-- STLLoader ekle -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.min.js"></script>
+
+    <script>
+        let chatHistoryOpenSCAD = [];
+        let chatHistoryKiCad = [];
+        let resultHistoryOpenSCAD = [];
+        let resultHistoryKiCad = [];
+
+        let hasStarted = false;
+        let currentTab = 'openscad';
+        
+        // Three.js variables for STL viewer
+        let scene, camera, renderer, controls, stlObject;
+        
+        let pngZoom = 1;
+        let pngPanX = 0;
+        let pngPanY = 0;
+        let isDragging = false;
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+
+         
+        async function loadChatHistories() {
+            try {
+                // 3D chat history'sini yükle
+                const response3D = await fetch('http://localhost:5000/chat-history?type=3d');
+                
+                if (response3D.ok) {
+                    const data3D = await response3D.json();
+                    if (data3D.chat_history && data3D.chat_history.length > 0) {
+                        chatHistoryOpenSCAD = data3D.chat_history;
+                        updateChatHistory('openscad');
+                        updateUndoButton('openscad');
+                        document.getElementById('examples-openscad').style.display = 'none';
+                    }
+                }
+                
+                // 2D chat history'sini yükle
+                const response2D = await fetch('http://localhost:5000/chat-history?type=2d');
+
+                
+                if (response2D.ok) {
+                    const data2D = await response2D.json();
+                    if (data2D.chat_history && data2D.chat_history.length > 0) {
+                        chatHistoryKiCad = data2D.chat_history;
+                        updateChatHistory('kicad');
+                        updateUndoButton('kicad');
+                        document.getElementById('examples-kicad').style.display = 'none';
+                    }
+                }
+                
+                // Eğer herhangi bir history varsa hasStarted'ı true yap
+                if (chatHistoryOpenSCAD.length > 0 || chatHistoryKiCad.length > 0) {
+                    hasStarted = true;
+                }
+                
+            } catch (error) {
+                console.error('Chat history yükleme hatası:', error);
+            }
+        }
+
+        // Initialize viewers on page load
+        window.addEventListener('load', function() {
+            initSTLViewer();
+            initPNGViewer();
+            loadInitialFiles();
+        });
+        
+        function switchTab(tabName) {
+            currentTab = tabName;
+            
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            document.getElementById('result-' + tabName).innerHTML = '';
+            
+            // Refresh appropriate viewer
+            setTimeout(() => {
+                if (tabName === 'openscad') {
+                    refreshViewer('stl');
+                } else {
+                    refreshViewer('png'); 
+                }
+            }, 100);
+        }
+
+
+        function setPrompt(type, text) {
+            document.getElementById('prompt-' + type).value = text;
+        }
+
+        function updateUndoButton(type) {
+            const undoBtn = document.getElementById('undo-btn-' + type);
+            const currentHistory = type === 'openscad' ? chatHistoryOpenSCAD : chatHistoryKiCad;
+            undoBtn.disabled = currentHistory.length < 2;
+        }
+
+        async function undoLast(type) {
+            const currentHistory = type === 'openscad' ? chatHistoryOpenSCAD : chatHistoryKiCad;
+            const currentResults = type === 'openscad' ? resultHistoryOpenSCAD : resultHistoryKiCad;
+            
+            if (currentHistory.length < 2) return;
+            
+            // Son 2 mesajı sil (user + assistant)
+            currentHistory.pop();
+            currentHistory.pop();
+            currentResults.pop();
+            
+            updateChatHistory(type);
+            
+            const resultDiv = document.getElementById('result-' + type);
+            resultDiv.innerHTML = currentResults.length > 0 ? currentResults[currentResults.length - 1] : '';
+            
+            updateUndoButton(type);
+            
+            // Eğer history boşsa başlangıç durumuna dön
+            if (currentHistory.length === 0) {
+                hasStarted = false;
+                document.getElementById('examples-openscad').style.display = 'block';
+                document.getElementById('examples-kicad').style.display = 'block';
+            }
+            
+            try {
+                await fetch('http://localhost:5000/undo', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        type: type === 'openscad' ? '3d' : '2d', 
+                        chat_history: currentHistory 
+                    })
+                });
+            } catch (error) {
+                console.error('Undo error:', error);
+            }
+        }
+
+        async function clearHistory(type) {
+            if (type === 'openscad') {
+                chatHistoryOpenSCAD = [];
+                resultHistoryOpenSCAD = [];
+                await resetHistory3D();
+            } else if (type === 'kicad') {
+                chatHistoryKiCad = [];
+                resultHistoryKiCad = [];
+                await resetHistory2D();
+            }
+            
+            document.getElementById('result-' + type).innerHTML = '';
+        }
+
+        async function resetHistory() {
+            try {
+                // Tüm geçmişi temizle (type: "all" gönder)
+                await fetch('http://localhost:5000/reset-history', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type: "all" })  // Bu satırı ekleyin
+                });
+                
+                chatHistory = [];
+                resultHistory = [];
+                hasStarted = false;
+                
+                document.getElementById('chat-history-openscad').innerHTML = 
+                    '<div class="no-history">Henüz mesaj yok. İlk 3D tasarımınızı oluşturun!</div>';
+                document.getElementById('chat-history-kicad').innerHTML = 
+                    '<div class="no-history">Henüz mesaj yok. İlk PCB tasarımınızı oluşturun!</div>';
+                
+                document.getElementById('undo-btn-openscad').disabled = true;
+                document.getElementById('undo-btn-kicad').disabled = true;
+                
+                document.getElementById('examples-openscad').style.display = 'block';
+                document.getElementById('examples-kicad').style.display = 'block';
+                    
+            } catch (error) {
+                console.error('Reset history error:', error);
+            }
+        }
+
+        // Sadece 3D geçmişini temizle
+        async function resetHistory3D() {
+            try {
+                await fetch('http://localhost:5000/reset-history', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type: "3d" })
+                });
+                
+                document.getElementById('chat-history-openscad').innerHTML = 
+                    '<div class="no-history">Henüz mesaj yok. İlk 3D tasarımınızı oluşturun!</div>';
+                document.getElementById('undo-btn-openscad').disabled = true;
+                document.getElementById('examples-openscad').style.display = 'block';
+                    
+            } catch (error) {
+                console.error('Reset 3D history error:', error);
+            }
+        }
+
+        // Sadece 2D geçmişini temizle
+        async function resetHistory2D() {
+            try {
+                await fetch('http://localhost:5000/reset-history', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type: "2d" })
+                });
+                
+                document.getElementById('chat-history-kicad').innerHTML = 
+                    '<div class="no-history">Henüz mesaj yok. İlk PCB tasarımınızı oluşturun!</div>';
+                document.getElementById('undo-btn-kicad').disabled = true;
+                document.getElementById('examples-kicad').style.display = 'block';
+                    
+            } catch (error) {
+                console.error('Reset 2D history error:', error);
+            }
+        }
+
+        function updateChatHistory(type) {
+            const chatHistoryDiv = document.getElementById('chat-history-' + type);
+            const currentHistory = type === 'openscad' ? chatHistoryOpenSCAD : chatHistoryKiCad;
+            
+            if (currentHistory.length === 0) {
+                const noHistoryText = type === 'openscad' ? 
+                    'Henüz mesaj yok. İlk 3D tasarımınızı oluşturun!' : 
+                    'Henüz mesaj yok. İlk PCB tasarımınızı oluşturun!';
+                chatHistoryDiv.innerHTML = `<div class="no-history">${noHistoryText}</div>`;
+                return;
+            }
+            
+            let historyHTML = '';
+            currentHistory.forEach((message, index) => {
+                const roleIcon = message.role === 'user' ? '👤' : '🤖';
+                const roleName = message.role === 'user' ? 'Kullanıcı' : 'Asistan';
+                
+                historyHTML += `
+                    <div class="chat-message ${message.role}">
+                        <div class="role">${roleIcon} ${roleName}</div>
+                        <div class="content">${message.content}</div>
+                    </div>
+                `;
+            });
+            
+            chatHistoryDiv.innerHTML = historyHTML;
+            chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
+        }
+
+        async function sendRequest(type) {
+            const promptId = 'prompt-' + type;
+            const resultId = 'result-' + type;
+            const prompt = document.getElementById(promptId).value;
+            const resultDiv = document.getElementById(resultId);
+            
+            if (!prompt.trim()) {
+                resultDiv.innerHTML = '<div class="result error">❌ Lütfen bir komut girin!</div>';
+                return;
+            }
+            
+            if (!hasStarted) {
+                document.getElementById('examples-openscad').style.display = 'none';
+                document.getElementById('examples-kicad').style.display = 'none';
+                hasStarted = true;
+            }
+            
+            const endpoint = type === 'openscad' ? '/generate-openscad' : '/generate-kicad';
+            const loadingText = type === 'openscad' ? '3D model oluşturuluyor...' : 'PCB tasarımı oluşturuluyor...';
+            
+            resultDiv.innerHTML = `<div class="result loading">⏳ ${loadingText}</div>`;
+            
+            const currentHistory = type === 'openscad' ? chatHistoryOpenSCAD : chatHistoryKiCad;
+            currentHistory.push({ role: 'user', content: prompt });
+            updateChatHistory(type);
+            
+            try {
+                const response = await fetch(`http://localhost:5000${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const assistantMessage = { role: 'assistant', content: data.generated_code };
+                    currentHistory.push(assistantMessage);
+                    updateChatHistory(type);
+                    
+                    let resultHTML = `
+                        <div class="result success">
+                            <h4>✅ Başarılı!</h4>
+                            <p><strong>📁 Dosya güncellendi:</strong> ${data.output_file}</p>
+                        </div>
+                    `;
+                    
+                    resultDiv.innerHTML = resultHTML;
+                    const currentResults = type === 'openscad' ? resultHistoryOpenSCAD : resultHistoryKiCad;
+                    currentResults.push(resultHTML);
+                    
+                    setTimeout(() => {
+                        refreshViewer(type === 'openscad' ? 'stl' : 'png');
+                    }, 500);
+                    
+                } else {
+                    const errorHTML = `
+                        <div class="result error">
+                            <h4>❌ Hata!</h4>
+                            <p>${data.error}</p>
+                        </div>
+                    `;
+                    resultDiv.innerHTML = errorHTML;
+                    
+                    currentHistory.push({ role: 'assistant', content: 'Hata: ' + data.error });
+                    updateChatHistory(type);
+
+                    const currentResults = type === 'openscad' ? resultHistoryOpenSCAD : resultHistoryKiCad;
+                    currentResults.push(errorHTML);
+                }
+            } catch (error) {
+                const errorHTML = `
+                    <div class="result error">
+                        <h4>❌ Bağlantı Hatası!</h4>
+                        <p>Sunucuya bağlanılamadı: ${error.message}</p>
+                        <p>Flask sunucusunun çalıştığından emin olun: <code>python app.py</code></p>
+                    </div>
+                `;
+                resultDiv.innerHTML = errorHTML;
+                
+                currentHistory.push({ role: 'assistant', content: 'Bağlantı hatası: ' + error.message });
+                updateChatHistory(type);
+                
+                const currentResults = type === 'openscad' ? resultHistoryOpenSCAD : resultHistoryKiCad;
+                currentResults.push(errorHTML);
+            }
+            
+            updateUndoButton(type);
+            document.getElementById(promptId).value = '';
+        }
+
+        // STL Viewer Functions
+        function initSTLViewer() {
+            const container = document.getElementById('stl-viewer');
+            
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a1a2e);
+            
+            camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(50, 50, 50);
+            
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+            
+            // Add lights
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(50, 50, 25);
+            scene.add(directionalLight);
+            
+            // Orbit controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.25;
+            
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                if (currentTab === 'openscad') {
+                    camera.aspect = container.clientWidth / container.clientHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(container.clientWidth, container.clientHeight);
+                }
+            });
+            
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (currentTab === 'openscad') {
+                controls.update();
+                renderer.render(scene, camera);
+            }
+        }
+
+        async function loadSTL() {
+            try {
+                const response = await fetch('static/openscad/generated_3d.stl?t=' + Date.now());
+                const arrayBuffer = await response.arrayBuffer();
+                
+                // Remove old STL object
+                if (stlObject) scene.remove(stlObject);
+                
+                // Load STL
+                const loader = new THREE.STLLoader();
+                const geometry = loader.parse(arrayBuffer);
+                
+                const material = new THREE.MeshPhongMaterial({
+                    color: 0x00ff00,
+                    specular: 0x111111,
+                    shininess: 200
+                });
+                
+                stlObject = new THREE.Mesh(geometry, material);
+                scene.add(stlObject);
+                
+                fitToScreen('stl');
+                
+            } catch (error) {
+                console.error('STL loading error:', error);
+                // Create a default cube if loading fails
+                if (stlObject) scene.remove(stlObject);
+                const geometry = new THREE.BoxGeometry(20, 20, 20);
+                const material = new THREE.MeshPhongMaterial({ color: 0x00ff00 });
+                stlObject = new THREE.Mesh(geometry, material);
+                scene.add(stlObject);
+            }
+        }
+
+        function initPNGViewer() {
+            setTimeout(() => {
+                loadPNG();
+                initPNGZoom();
+            }, 100);
+        }
+
+
+        async function loadPNG() {
+            try {
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                console.log('PNG dosyası yükleniyor...');
+                const response = await fetch('static/kicad/generated_2d.png?t=' + Date.now());
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                // PNG'yi img elementi olarak yükle
+                const pngContainer = document.getElementById('png-container');
+                if (pngContainer) {
+                    const img = document.createElement('img');
+                    img.src = 'static/kicad/generated_2d.png?t=' + Date.now();
+                    img.style.maxWidth = '100%';
+                    img.style.maxHeight = '100%';
+                    img.style.objectFit = 'contain';
+                    
+                    pngContainer.innerHTML = '';
+                    pngContainer.appendChild(img);
+                }
+                
+            } catch (error) {
+                console.error('PNG yükleme hatası:', error);
+                
+                const pngContainer = document.getElementById('png-container');
+                if (pngContainer) {
+                    pngContainer.innerHTML = `
+                        <div style="color: #dc3545; text-align: center; padding: 50px; font-family: Arial;">
+                            <h3>PNG dosyası yüklenemedi</h3>
+                            <p>Hata: ${error.message}</p>
+                            <p>Schemdraw PNG dosyası bekleniyor...</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function initPNGZoom() {
+            const pngContainer = document.getElementById('png-container');
+            
+            pngContainer.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const delta = e.deltaY > 0 ? 0.9 : 1.1;
+                pngZoom *= delta;
+                updatePNGTransform();
+            });
+            
+            // Mouse ile pan işlemleri aynı kalır, sadece PNG için
+            pngContainer.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                lastMouseX = e.clientX;
+                lastMouseY = e.clientY;
+                pngContainer.style.cursor = 'grabbing';
+            });
+            
+            pngContainer.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    const deltaX = e.clientX - lastMouseX;
+                    const deltaY = e.clientY - lastMouseY;
+                    pngPanX += deltaX;
+                    pngPanY += deltaY;
+                    lastMouseX = e.clientX;
+                    lastMouseY = e.clientY;
+                    updatePNGTransform();
+                }
+            });
+            
+            pngContainer.addEventListener('mouseup', () => {
+                isDragging = false;
+                pngContainer.style.cursor = 'grab';
+            });
+        }
+
+        function updatePNGTransform() {
+            const imgElement = document.querySelector('#png-container img');
+            if (imgElement) {
+                imgElement.style.transform = `translate(${pngPanX}px, ${pngPanY}px) scale(${pngZoom})`;
+                imgElement.style.transformOrigin = 'center center';
+            }
+        }
+
+        function resetView(viewerType) {
+            if (viewerType === 'stl') {
+                camera.position.set(50, 50, 50);
+                controls.reset();
+            } else if (viewerType === 'png') { 
+                pngZoom = 1;
+                pngPanX = 0;
+                pngPanY = 0;
+                updatePNGTransform();
+            }
+        }
+
+        function fitToScreen(viewerType) {
+            if (viewerType === 'stl' && stlObject) {
+                // STL kodu aynı kalır
+            } else if (viewerType === 'png') {  
+                const pngContainer = document.getElementById('png-container');
+                const imgElement = pngContainer?.querySelector('img');
+                if (imgElement) {
+                    imgElement.style.width = '100%';
+                    imgElement.style.height = '100%';
+                    imgElement.style.objectFit = 'contain';
+                }
+            }
+        }
+
+
+        function refreshViewer(viewerType) {
+            if (viewerType === 'stl') {
+                loadSTL();
+            } else if (viewerType === 'png') {  
+                loadPNG();
+            }
+        }
+
+        async function loadInitialFiles() {
+            await loadSTL();
+            await loadPNG(); 
+            await loadChatHistories(); 
+        }
+    </script>
+</body>
+</html>

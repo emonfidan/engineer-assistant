@@ -1,0 +1,42 @@
+[
+  {
+    "content": "9V'luk bir pil ve 220 ohm'luk bir direnci seri bağlı şekilde çiz. Direncin ucunda bir LED eklemek için boşluk bırak.",
+    "role": "user"
+  },
+  {
+    "content": "import os\nimport schemdraw\nimport schemdraw.elements as elm\n\ndef create_circuit():\n    os.makedirs(\"static/kicad\", exist_ok=True)\n    \n    # Create drawing with PNG output\n    with schemdraw.Drawing(file=\"static/kicad/generated_2d.png\", show=False) as d:\n        d += elm.SourceV().right().label('9V')\n        d += elm.Resistor().right().label('R1\\n220Ω')\n        d.push()  # Leave space for LED\n        d += elm.Line().right(2)  # Placeholder line for LED connection\n        d.pop()\n        d += elm.Ground()\n    \n    return True\n\ndef main():\n    try:\n        create_circuit()\n        print(\"PNG created: static/kicad/generated_2d.png\")\n        return True\n    except Exception as e:\n        print(f\"Error: {e}\")\n        return False\n\nif __name__ == \"__main__\":\n    main()",
+    "role": "assistant"
+  },
+  {
+    "content": "Direncin sonuna bir LED ekle. LED’in anot ucu dirence bağlı olsun",
+    "role": "user"
+  },
+  {
+    "content": "import os\nimport schemdraw\nimport schemdraw.elements as elm\n\ndef create_circuit():\n    os.makedirs(\"static/kicad\", exist_ok=True)\n    \n    # Create drawing with PNG output\n    with schemdraw.Drawing(file=\"static/kicad/generated_2d.png\", show=False) as d:\n        d += elm.SourceV().right().label('9V')\n        d += elm.Resistor().right().label('R1\\n220Ω')\n        d += elm.LED().right().label('LED1\\nAnode →')\n        d += elm.Ground()\n    \n    return True\n\ndef main():\n    try:\n        create_circuit()\n        print(\"PNG created: static/kicad/generated_2d.png\")\n        return True\n    except Exception as e:\n        print(f\"Error: {e}\")\n        return False\n\nif __name__ == \"__main__\":\n    main()",
+    "role": "assistant"
+  },
+  {
+    "content": "LED ile paralel olacak şekilde bir fotodiyot ekle. Üzerine \"Işık Sensörü\" etiketi koy. Okunaklı olsun.",
+    "role": "user"
+  },
+  {
+    "content": "import os\nimport schemdraw\nimport schemdraw.elements as elm\n\ndef create_circuit():\n    os.makedirs(\"static/kicad\", exist_ok=True)\n    \n    # Create drawing with PNG output\n    with schemdraw.Drawing(file=\"static/kicad/generated_2d.png\", show=False) as d:\n        d += elm.SourceV().right().label('9V')\n        d += elm.Resistor().right().label('R1\\n220Ω')\n        d.push()\n        d += elm.LED().right().label('LED1\\nAnode →')\n        d.pop()\n        d += elm.Line().down(2)\n        d += elm.Photodiode().right().label('Işık Sensörü', loc='top')\n        d += elm.Line().up(2).at(d[-1].end)  # Connect photodiode back to resistor\n        d += elm.Ground()\n    \n    return True\n\ndef main():\n    try:\n        create_circuit()\n        print(\"PNG created: static/kicad/generated_2d.png\")\n        return True\n    except Exception as e:\n        print(f\"Error: {e}\")\n        return False\n\nif __name__ == \"__main__\":\n    main()",
+    "role": "assistant"
+  },
+  {
+    "content": "LED ile paralel olacak şekilde bir fotodiyot ekle. Üzerine \"Işık Sensörü\" etiketi koy. Okunaklı olsun.",
+    "role": "user"
+  },
+  {
+    "content": "import os\nimport schemdraw\nimport schemdraw.elements as elm\n\ndef create_circuit():\n    os.makedirs(\"static/kicad\", exist_ok=True)\n    \n    # Create drawing with PNG output\n    with schemdraw.Drawing(file=\"static/kicad/generated_2d.png\", show=False) as d:\n        d += elm.SourceV().right().label('9V')\n        d += elm.Resistor().right().label('R1\\n220Ω')\n        d.push()\n        d += elm.LED().right().label('LED1\\nAnode →')\n        d.pop()\n        d += elm.Line().down(2)\n        d += elm.Photodiode().right().label('Işık Sensörü', loc='bottom')\n        d += elm.Line().up(2).at(d[-1].end)  # Connect photodiode back to resistor\n        d += elm.Ground()\n    \n    return True\n\ndef main():\n    try:\n        create_circuit()\n        print(\"PNG created: static/kicad/generated_2d.png\")\n        return True\n    except Exception as e:\n        print(f\"Error: {e}\")\n        return False\n\nif __name__ == \"__main__\":\n    main()",
+    "role": "assistant"
+  },
+  {
+    "role": "user",
+    "content": "Üstte beyaz boşluk oluşturup \"Işığa Duyarlı LED Devresi\" başlığını ekle."
+  },
+  {
+    "role": "assistant",
+    "content": "import os\nimport schemdraw\nimport schemdraw.elements as elm\nimport schemdraw.segments as seg\n\ndef create_circuit():\n    os.makedirs(\"static/kicad\", exist_ok=True)\n    \n    # Create drawing with PNG output\n    with schemdraw.Drawing(file=\"static/kicad/generated_2d.png\", show=False) as d:\n        # Add title at the top with white space\n        d += elm.Label('Işığa Duyarlı LED Devresi', loc='top', size=16).at((0, 2))\n        \n        # Circuit elements\n        d += elm.SourceV().right().label('9V')\n        d += elm.Resistor().right().label('R1\\n220Ω')\n        d.push()\n        d += elm.LED().right().label('LED1\\nAnode →')\n        d.pop()\n        d += elm.Line().down(2)\n        d += elm.Photodiode().right().label('Işık Sensörü', loc='bottom')\n        d += elm.Line().up(2).at(d[-1].end)  # Connect photodiode back to resistor\n        d += elm.Ground()\n    \n    return True\n\ndef main():\n    try:\n        create_circuit()\n        print(\"PNG created: static/kicad/generated_2d.png\")\n        return True\n    except Exception as e:\n        print(f\"Error: {e}\")\n        return False\n\nif __name__ == \"__main__\":\n    main()"
+  }
+]
